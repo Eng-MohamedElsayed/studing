@@ -1,0 +1,13 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "Backend Postgres",
+      "Group": "Servers",
+      "Host": "postgres",
+      "Port": 5432,
+      "MaintenanceDB": "nestjs_app",
+      "Username": "ahmed",
+      "SSLMode": "prefer"
+    }
+  }
+}

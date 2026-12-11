@@ -1,25 +1,50 @@
 import {
-  BadRequestException,
+  Body,
   Controller,
-  DefaultValuePipe,
+  Delete,
   Get,
-  Header,
-  ParseIntPipe,
-  Query,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
 } from '@nestjs/common';
-import { UsersService } from './users.service.js';
+import { UsersService } from './providers/users.service.js';
+import { ApiBody, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { CreateUserDto } from './dto/create-user.dto.js';
+import { UpdateUserDto } from './dto/update-user.dto.js';
 
 @Controller('users')
+@ApiTags('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
-  // Protected by the global Better Auth guard. A valid session is required.
   @Get()
-  @Header('Cache-Control', 'no-store')
-  list(@Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number) {
-    if (page < 1 || page > 10000) {
-      throw new BadRequestException('page must be between 1 and 10000');
-    }
-    return this.usersService.list(page);
+  list() {
+    return this.usersService.findAll();
+  }
+
+  @Get(':id')
+  findOne(@Param('id', ParseUUIDPipe) id: string) {
+    return this.usersService.findOne(id);
+  }
+
+  @ApiOperation({ summary: 'Create a User' })
+  @ApiBody({ type: CreateUserDto })
+  @Post()
+  create(@Body() createUserDto: CreateUserDto) {
+    return this.usersService.create(createUserDto);
+  }
+
+  @Patch(':id')
+  update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() updateUserDto: UpdateUserDto,
+  ) {
+    return this.usersService.update(id, updateUserDto);
+  }
+
+  @Delete(':id')
+  remove(@Param('id', ParseUUIDPipe) id: string) {
+    return this.usersService.remove(id);
   }
 }

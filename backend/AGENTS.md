@@ -9,11 +9,12 @@ patterns and architecture decisions, not generic Node.js approaches.
 
 ## Code standards
 
-- Never instantiate services directly (no `new PrismaClient()`,
-  no `new SomeService()`) — always use constructor injection
-- Every infrastructure integration gets its own module and service:
-  src/lib/database/prisma.module.ts + prisma.service.ts
-  src/lib/mail/mail.module.ts + mail.service.ts
+- Never instantiate services or database clients directly — use NestJS
+  dependency injection.
+- Use TypeORM through `@nestjs/typeorm`: configure the connection in
+  `AppModule` with `TypeOrmModule.forRootAsync`, register entities in feature
+  modules with `TypeOrmModule.forFeature`, and inject repositories with
+  `@InjectRepository`.
 - Mark infrastructure modules @Global() and import once in AppModule
 - Feature modules go in src/module/<name>/
 - Shared guards, interceptors, decorators go in src/common/

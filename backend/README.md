@@ -37,39 +37,19 @@ Copy `.env.example` to `.env.local` and set an Arcjet site or actor key (`ajkey_
 
 The global request guard applies Shield, denies clients classified in Arcjet's botnet category, and limits each client IP to 300 requests per minute. Arcjet evaluation errors are logged and fail open; denied requests receive `403`, or `429` when the rate limit is reached.
 
-## Database (Prisma + Neon)
+## Database (PostgreSQL + TypeORM)
 
-The project uses Prisma ORM 7 with Neon’s serverless adapter. Copy the two connection strings from Neon into `.env.local`:
-
-- `DATABASE_URL`: the pooled connection string for the running application (the Neon hostname includes `-pooler`).
-- `DATABASE_URL_UNPOOLED`: the direct connection string for Prisma CLI migration commands.
-
-Both values are blank in `.env.example`; add them before using database features or running migrations. The Prisma CLI config loads `.env.local`, and the NestJS Prisma service reads the pooled URL through `ConfigService`. The app can start without a URL, but Prisma skips connecting and logs a warning until `DATABASE_URL` is set.
-
-Useful commands:
+The local PostgreSQL database is defined in `compose.yaml`. Start it with:
 
 ```bash
-pnpm db:generate
-pnpm db:migrate:dev
-pnpm db:migrate:deploy
+docker compose up -d postgres
 ```
 
-The schema contains Better Auth's user, session, account, and verification models. Add domain models as the data requirements are defined.
+The Nest app connects to `localhost:5432` using the local credentials in `src/app.module.ts`. `TypeOrmModule.forRootAsync` loads the entities registered by feature modules. Entity tables are synchronized automatically for this learning project.
 
-## Authentication (Better Auth)
+## Authentication
 
-The Nest integration exposes Better Auth's routes under `/api/auth` and enables email/password sign-in. Its global auth guard protects application routes by default; the root route is explicitly public. For a browser frontend hosted on a different origin, add that origin to `BETTER_AUTH_TRUSTED_ORIGINS` as a comma-separated list.
-
-Better Auth uses the existing injected `PrismaService` with its PostgreSQL Prisma adapter, so it shares the app's Neon connection. The local `.env.local` needs `BETTER_AUTH_SECRET` (at least 32 random characters) and `BETTER_AUTH_URL`. These values are ignored by Git; use `.env.example` as the variable list. Better Auth fails clearly at startup if its secret or base URL is missing.
-
-Generate the Better Auth models in `prisma/schema.prisma`, then regenerate Prisma Client:
-
-```bash
-pnpm dlx auth@latest generate --config ./src/lib/auth/auth.schema.ts --adapter prisma --dialect postgresql --yes
-pnpm db:generate
-```
-
-The CLI updates the Prisma schema but does not apply a migration. A Prisma SQL migration is prepared at `prisma/migrations/20261107180000_add_better_auth/migration.sql`; review it and run `pnpm db:migrate:dev` only when `.env.local` points to the intended development database. Authentication requests need these tables to exist. Do not run migrations against a production database as a setup shortcut.
+Authentication is currently disconnected from the running Nest application; no authentication routes or guards are registered. The remaining auth options and trusted-origin helper are preparatory resources only.
 
 ## Compile and run the project
 
