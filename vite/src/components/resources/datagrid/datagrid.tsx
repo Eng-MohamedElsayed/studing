@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { DataEditorProps, GridSelection } from "@glideapps/glide-data-grid";
 import type { DatagridProps } from "./types";
-import { useGridSelection } from "./useGridSelection";
+import { useGridSelection } from "./hooks/useGridSelection";
 
 type GlideDataEditor = typeof import("@glideapps/glide-data-grid").DataEditor;
 
@@ -143,7 +143,6 @@ export function Datagrid(props: DatagridProps) {
       columnSelectionBlending={columnSelectionBlending}
       gridSelection={resolvedGridSelection}
       onGridSelectionChange={selection.handleGridSelectionChange}
-
     />
   );
 }

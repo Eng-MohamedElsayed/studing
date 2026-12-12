@@ -5,7 +5,7 @@ import {
   EMPTY_GRID_SELECTION,
   createEmptyGridSelection,
   getRowIdsFromSelection,
-} from "../components/resources/datagrid/selection-utils";
+} from "../utils/selection";
 
 export interface UseRowSelectionOptions {
   /** Keep the current selection while a query is temporarily loading or skipped. */

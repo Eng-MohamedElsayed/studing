@@ -1,2 +1,2 @@
-export { useRowSelection } from "./useRowSelection";
-export type { UseRowSelectionOptions, UseRowSelectionResult } from "./useRowSelection";
+export { useRowSelection } from "../components/resources/hooks/useRowSelection";
+export type { UseRowSelectionOptions, UseRowSelectionResult } from "../components/resources/hooks/useRowSelection";
