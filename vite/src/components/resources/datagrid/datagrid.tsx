@@ -1,49 +1,55 @@
-import { useEffect, useState, type ReactNode } from "react";
-import type { DataEditorProps, GridCell, Item } from "@glideapps/glide-data-grid";
-import type { AvailableColumn } from "./types";
+import { useEffect, useState } from "react";
+import type { DataEditorProps, GridSelection } from "@glideapps/glide-data-grid";
+import type { DatagridProps } from "./types";
+import { useGridSelection } from "./useGridSelection";
 
 type GlideDataEditor = typeof import("@glideapps/glide-data-grid").DataEditor;
-type SupportedDataEditorProps = Pick<
-  DataEditorProps,
-  | "columns"
-  | "rows"
-  | "width"
-  | "height"
-  | "rowHeight"
-  | "headerHeight"
-  | "verticalBorder"
-  | "freezeColumns"
-  | "smoothScrollX"
-  | "smoothScrollY"
->;
 
-/** Public, resource-agnostic contract for the shared Glide datagrid. */
- type DatagridProps = Omit<SupportedDataEditorProps, "columns"> & {
-   availableColumns:  AvailableColumn[];
-   getCellContent: (cell: Item) => GridCell;
-   loading?: boolean;
-   emptyText?: string;
-   emptyState?: ReactNode;
-   className?: string;
-};
+export function Datagrid(props: DatagridProps) {
+  const isSelectionControlled = Object.prototype.hasOwnProperty.call(props, "gridSelection");
+  const {
+    availableColumns,
+    rows,
+    getCellContent,
+    width,
+    height,
+    rowHeight,
+    headerHeight,
+    verticalBorder,
+    freezeColumns,
+    smoothScrollX,
+    smoothScrollY,
+    rowMarkers = "checkbox",
+    rowSelect = "multi",
+    rowSelectionMode = "multi",
+    columnSelect = "none",
+    rangeSelect = "multi-rect",
+    rowMarkerWidth,
+    drawFocusRing,
+    gridSelection: controlledGridSelection,
+    defaultGridSelection,
+    onGridSelectionChange,
+    onRowSelectionChange,
+    rowSelectionBlending,
+    rangeSelectionBlending,
+    columnSelectionBlending,
+    loading = false,
+    emptyText = "No data to display.",
+    emptyState,
+    className,
+  } = props;
 
-export function Datagrid({
-  availableColumns,
-  rows,
-  getCellContent,
-  width,
-  height,
-  rowHeight,
-  headerHeight,
-  verticalBorder,
-  freezeColumns,
-  smoothScrollX,
-  smoothScrollY,
-  loading = false,
-  emptyText = "No data to display.",
-  emptyState,
-  className,
-}: DatagridProps) {
+  const selection = useGridSelection({
+    gridSelection: controlledGridSelection,
+    defaultGridSelection,
+    isControlled: isSelectionControlled,
+    rows,
+    columns: availableColumns.length,
+    loading,
+    onGridSelectionChange,
+    onRowSelectionChange,
+  });
+
   const [DataEditor, setDataEditor] = useState<GlideDataEditor | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const hasRows = rows > 0;
@@ -56,7 +62,7 @@ export function Datagrid({
     let active = true;
 
     void import("@glideapps/glide-data-grid")
-      .then((glide) => {
+      .then(glide => {
         if (active) {
           setDataEditor(() => glide.DataEditor);
         }
@@ -104,12 +110,13 @@ export function Datagrid({
     );
   }
 
-  const columns: DataEditorProps["columns"] = availableColumns.map((availableColumn) => {
+  const columns: DataEditorProps["columns"] = availableColumns.map(availableColumn => {
     const column = { ...availableColumn };
-    delete column.metaGroup;
-    delete column.pickerTitle;
+    Reflect.deleteProperty(column, "metaGroup");
+    Reflect.deleteProperty(column, "pickerTitle");
     return column;
   });
+  const resolvedGridSelection: GridSelection = selection.gridSelection;
 
   return (
     <DataEditor
@@ -124,6 +131,18 @@ export function Datagrid({
       freezeColumns={freezeColumns}
       smoothScrollX={smoothScrollX}
       smoothScrollY={smoothScrollY}
+      rowMarkers={rowMarkers}
+      rowSelect={rowSelect}
+      rowSelectionMode={rowSelectionMode}
+      columnSelect={columnSelect}
+      rangeSelect={rangeSelect}
+      rowMarkerWidth={rowMarkerWidth}
+      drawFocusRing={drawFocusRing}
+      rowSelectionBlending={rowSelectionBlending}
+      rangeSelectionBlending={rangeSelectionBlending}
+      columnSelectionBlending={columnSelectionBlending}
+      gridSelection={resolvedGridSelection}
+      onGridSelectionChange={selection.handleGridSelectionChange}
       className={className}
     />
   );
