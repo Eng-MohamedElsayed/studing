@@ -143,7 +143,7 @@ export function Datagrid(props: DatagridProps) {
       columnSelectionBlending={columnSelectionBlending}
       gridSelection={resolvedGridSelection}
       onGridSelectionChange={selection.handleGridSelectionChange}
-      className={className}
+
     />
   );
 }
