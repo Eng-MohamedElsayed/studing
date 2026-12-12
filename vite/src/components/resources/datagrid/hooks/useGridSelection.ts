@@ -6,7 +6,7 @@ import {
   getSelectedRowIndexes,
   normalizeGridSelection,
   pruneGridSelection,
-} from "./selection-utils";
+} from "../../utils/selection";
 
 export interface UseGridSelectionOptions {
   /** The externally owned selection. `isControlled` distinguishes an omitted value from `undefined`. */
